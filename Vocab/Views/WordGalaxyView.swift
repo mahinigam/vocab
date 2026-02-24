@@ -98,6 +98,25 @@ struct WordGalaxyView: View {
                         drawGalaxy(context: context, size: size, time: time)
                     }
                     .gesture(combinedGesture)
+                    .accessibilityRepresentation {
+                        ScrollView {
+                            VStack {
+                                ForEach(nodes) { node in
+                                    Button(node.text) {
+                                        if let word = allWords.first(where: { $0.id == node.wordID }) {
+                                            HapticManager.shared.playStarTapHaptic()
+                                            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                                                selectedWord = word
+                                                showDetail = true
+                                            }
+                                        }
+                                    }
+                                    .accessibilityLabel("\(node.text). \(node.mastery.rawValue) level. \(node.constellation.rawValue) constellation.")
+                                    .accessibilityHint("Double tap to reveal word details.")
+                                }
+                            }
+                        }
+                    }
                 }
                 .ignoresSafeArea()
             }
