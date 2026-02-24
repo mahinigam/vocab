@@ -21,20 +21,14 @@ struct SettingsView: View {
 
     var body: some View {
         ZStack {
-            VocabTheme.ink.ignoresSafeArea()
+            StarfieldBackground()
 
             ScrollView {
                 VStack(spacing: 24) {
-                    // Header
                     headerSection
-
-                    // Demo Mode
                     demoModeSection
-
-                    // Stats
                     statsSection
-
-                    // About
+                    constellationBreakdown
                     aboutSection
                 }
                 .padding(VocabTheme.gridSpacing)
@@ -47,27 +41,27 @@ struct SettingsView: View {
     private var headerSection: some View {
         VStack(spacing: 8) {
             Image(systemName: "gearshape.fill")
-                .font(.system(size: 40))
-                .foregroundStyle(VocabTheme.slate)
+                .font(.system(size: 36))
+                .foregroundStyle(VocabTheme.dust)
             Text("Settings")
-                .font(VocabTheme.serifFont(size: 28))
-                .foregroundStyle(VocabTheme.cream)
+                .font(VocabTheme.serifFont(size: 26))
+                .foregroundStyle(VocabTheme.starlight)
         }
         .padding(.top, 8)
     }
 
-    // MARK: - Demo Mode (SSC Critical)
+    // MARK: - Demo Mode
 
     private var demoModeSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("DEMO MODE", systemImage: "play.rectangle.fill")
-                .font(VocabTheme.monoFont(size: 11))
-                .foregroundStyle(VocabTheme.amber)
+                .font(VocabTheme.monoFont(size: 10))
+                .foregroundStyle(VocabTheme.corona)
                 .tracking(2)
 
-            Text("Resets all review dates to now so you can immediately experience the full Daily 5 reveal and interaction loop.")
-                .font(VocabTheme.bodyFont(size: 14))
-                .foregroundStyle(VocabTheme.slate)
+            Text("Resets all review dates to now so you can immediately experience the full Darkroom reveal and interaction loop.")
+                .font(VocabTheme.bodyFont(size: 13))
+                .foregroundStyle(VocabTheme.dust)
 
             Button {
                 showDemoResetAlert = true
@@ -76,21 +70,21 @@ struct SettingsView: View {
                     Image(systemName: "arrow.counterclockwise.circle.fill")
                     Text("Reset for Demo")
                 }
-                .font(VocabTheme.bodyFont(size: 15, weight: .semibold))
-                .foregroundStyle(VocabTheme.ink)
+                .font(VocabTheme.bodyFont(size: 14, weight: .semibold))
+                .foregroundStyle(VocabTheme.void)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(VocabTheme.amber, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .padding(.vertical, 13)
+                .background(VocabTheme.corona, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             .buttonStyle(.plain)
 
             if demoResetComplete {
                 HStack {
                     Image(systemName: "checkmark.circle.fill")
-                    Text("All words reset — go to Daily Study!")
+                    Text("All words reset — go to the Darkroom!")
                 }
-                .font(VocabTheme.monoFont(size: 12))
-                .foregroundStyle(VocabTheme.sage)
+                .font(VocabTheme.monoFont(size: 11))
+                .foregroundStyle(VocabTheme.aurora)
                 .transition(.opacity)
             }
         }
@@ -114,14 +108,14 @@ struct SettingsView: View {
     private var statsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("STATISTICS", systemImage: "chart.bar.fill")
-                .font(VocabTheme.monoFont(size: 11))
-                .foregroundStyle(VocabTheme.lavender)
+                .font(VocabTheme.monoFont(size: 10))
+                .foregroundStyle(VocabTheme.nebula)
                 .tracking(2)
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                 statCard("Total Words", value: "\(allWords.count)", icon: "textformat.abc")
                 statCard("Mastered", value: "\(allWords.filter { $0.masteryLevel == .mastered }.count)", icon: "checkmark.seal.fill")
-                statCard("Avg Ease Factor", value: String(format: "%.2f", averageEase), icon: "brain.head.profile")
+                statCard("Avg Ease", value: String(format: "%.2f", averageEase), icon: "brain.head.profile")
                 statCard("Study Time", value: formattedTotalTime, icon: "clock.fill")
             }
         }
@@ -145,23 +139,60 @@ struct SettingsView: View {
     }
 
     private func statCard(_ label: String, value: String, icon: String) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             Image(systemName: icon)
                 .font(.title3)
-                .foregroundStyle(VocabTheme.lavender)
+                .foregroundStyle(VocabTheme.nebula)
             Text(value)
-                .font(VocabTheme.serifFont(size: 20))
-                .foregroundStyle(VocabTheme.cream)
+                .font(VocabTheme.serifFont(size: 18))
+                .foregroundStyle(VocabTheme.starlight)
             Text(label)
-                .font(VocabTheme.monoFont(size: 10))
-                .foregroundStyle(VocabTheme.slate)
+                .font(VocabTheme.monoFont(size: 9))
+                .foregroundStyle(VocabTheme.dust)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
+        .padding(.vertical, 14)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(VocabTheme.ink.opacity(0.5))
+                .fill(VocabTheme.void.opacity(0.5))
+        )
+    }
+
+    // MARK: - Constellation Breakdown
+
+    private var constellationBreakdown: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("CONSTELLATIONS", systemImage: "star.leadinghalf.filled")
+                .font(VocabTheme.monoFont(size: 10))
+                .foregroundStyle(VocabTheme.ember)
+                .tracking(2)
+
+            ForEach(Constellation.allCases) { c in
+                let count = allWords.filter { $0.constellation == c }.count
+                let mastered = allWords.filter { $0.constellation == c && $0.masteryLevel == .mastered }.count
+                HStack {
+                    Image(systemName: c.icon)
+                        .font(.caption)
+                        .foregroundStyle(VocabTheme.constellationColor(for: c))
+                        .frame(width: 20)
+                    Text(c.rawValue)
+                        .font(VocabTheme.bodyFont(size: 13, weight: .medium))
+                        .foregroundStyle(VocabTheme.starlight)
+                    Text(c.subtitle)
+                        .font(VocabTheme.monoFont(size: 9))
+                        .foregroundStyle(VocabTheme.dust)
+                    Spacer()
+                    Text("\(mastered)/\(count)")
+                        .font(VocabTheme.monoFont(size: 11))
+                        .foregroundStyle(mastered == count ? VocabTheme.aurora : VocabTheme.dust)
+                }
+            }
+        }
+        .padding(VocabTheme.cardPadding)
+        .background(
+            RoundedRectangle(cornerRadius: VocabTheme.cardCornerRadius, style: .continuous)
+                .fill(.ultraThinMaterial)
         )
     }
 
@@ -171,22 +202,22 @@ struct SettingsView: View {
         VStack(spacing: 8) {
             Text("vocab")
                 .font(VocabTheme.serifFont(size: 20))
-                .foregroundStyle(VocabTheme.cream)
-            Text("Cinematic Vocabulary Journal")
+                .foregroundStyle(VocabTheme.starlight)
+            Text("The Word Observatory")
                 .font(VocabTheme.bodyFont(size: 14))
-                .foregroundStyle(VocabTheme.slate)
+                .foregroundStyle(VocabTheme.dust)
             Text("Swift Student Challenge 2026")
-                .font(VocabTheme.monoFont(size: 11))
-                .foregroundStyle(VocabTheme.slate.opacity(0.6))
+                .font(VocabTheme.monoFont(size: 10))
+                .foregroundStyle(VocabTheme.dust.opacity(0.6))
             Text("by Mahi Nigam")
-                .font(VocabTheme.monoFont(size: 11))
-                .foregroundStyle(VocabTheme.rose.opacity(0.7))
+                .font(VocabTheme.monoFont(size: 10))
+                .foregroundStyle(VocabTheme.nebula.opacity(0.7))
         }
         .padding(.top, 8)
         .padding(.bottom, 32)
     }
 
-    // MARK: - Demo Reset Logic
+    // MARK: - Demo Reset
 
     private func performDemoReset() {
         for word in allWords {
@@ -195,7 +226,6 @@ struct SettingsView: View {
         try? modelContext.save()
         withAnimation { demoResetComplete = true }
 
-        // Auto-dismiss success message after 3s
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             withAnimation { demoResetComplete = false }
         }

@@ -3,7 +3,8 @@
 //  Vocab
 //
 //  Cinematic Vocabulary Journal — SSC 2026
-//  Polaroid-style word card with "development" blur-reveal animation.
+//  Full-screen observatory word card — Liquid Glass design,
+//  multi-phase reveal, etymology, pronunciation, and haptics.
 //
 
 import SwiftUI
@@ -13,168 +14,256 @@ struct CardView: View {
     let word: VocabWord
     @Binding var isRevealed: Bool
 
-    // MARK: - Synonyms (lazy-loaded once)
+    // MARK: - State
 
     @State private var synonyms: [String] = []
-
-    // MARK: - Animation Phase
-
-    /// Two-phase animator: hidden (blurred) → revealed (clear).
-    enum RevealPhase: CaseIterable {
-        case hidden, revealed
-    }
 
     // MARK: - Body
 
     var body: some View {
         ZStack {
-            // Card surface
-            RoundedRectangle(cornerRadius: VocabTheme.cardCornerRadius, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay(
-                    RoundedRectangle(cornerRadius: VocabTheme.cardCornerRadius, style: .continuous)
-                        .stroke(VocabTheme.accentColor(for: word.category).opacity(0.4), lineWidth: 1)
-                )
-                .shadow(color: .black.opacity(0.25), radius: VocabTheme.cardShadowRadius, y: 6)
+            // Glass card surface
+            cardBackground
 
             // Content
-            VStack(alignment: .leading, spacing: 16) {
-                // Top row: category badge + mastery
+            VStack(spacing: 0) {
+                // Top badges
                 HStack {
-                    categoryBadge
+                    constellationBadge
                     Spacer()
                     masteryBadge
                 }
+                .padding(.horizontal, 24)
+                .padding(.top, 28)
+                .opacity(isRevealed ? 1 : 0)
 
                 Spacer()
 
-                // Word
-                Text(word.text)
-                    .font(VocabTheme.serifFont(size: 36))
-                    .foregroundStyle(VocabTheme.cream)
-                    .accessibilityAddTraits(.isHeader)
+                // Main word content — centre-aligned for impact
+                VStack(spacing: 16) {
+                    Text(word.text)
+                        .font(VocabTheme.serifFont(size: 38))
+                        .foregroundStyle(VocabTheme.starlight)
+                        .accessibilityAddTraits(.isHeader)
 
-                // Definition
-                Text(word.definition)
-                    .font(VocabTheme.bodyFont(size: 17, weight: .regular))
-                    .foregroundStyle(VocabTheme.cream.opacity(0.85))
-                    .lineSpacing(4)
+                    Text(word.definition)
+                        .font(VocabTheme.bodyFont(size: 17))
+                        .foregroundStyle(VocabTheme.starlight.opacity(0.85))
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(5)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 24)
 
-                // Example
-                Text("\"\(word.example)\"")
-                    .font(VocabTheme.bodyFont(size: 15, weight: .light))
-                    .italic()
-                    .foregroundStyle(VocabTheme.slate)
-                    .lineSpacing(3)
-                    .padding(.top, 4)
-
-                // Synonyms
-                if !synonyms.isEmpty {
-                    synonymsRow
+                    Text("\"\(word.example)\"")
+                        .font(VocabTheme.bodyFont(size: 14, weight: .light))
+                        .italic()
+                        .foregroundStyle(VocabTheme.dust)
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 20)
                 }
+                .blur(radius: isRevealed ? 0 : 20)
+                .opacity(isRevealed ? 1 : 0.1)
 
                 Spacer()
 
-                // Swipe hints
+                // Bottom detail section
                 if isRevealed {
-                    swipeHints
+                    bottomDetails
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-            .padding(VocabTheme.cardPadding)
-            // Polaroid Development: blur → clear
-            .blur(radius: isRevealed ? 0 : 20)
-            .opacity(isRevealed ? 1 : 0.3)
-            .animation(.easeOut(duration: VocabTheme.revealDuration), value: isRevealed)
+
+            // Tap-to-reveal overlay
+            if !isRevealed {
+                revealOverlay
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .aspectRatio(0.65, contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .onTapGesture {
             if !isRevealed {
-                isRevealed = true
+                withAnimation(.spring(response: 0.7, dampingFraction: 0.8)) {
+                    isRevealed = true
+                }
+                HapticManager.shared.playRevealHaptic()
             }
         }
-        .task {
-            synonyms = SynonymProvider.synonyms(for: word.text);
+        .onLongPressGesture(minimumDuration: 0.3) {
+            PronunciationManager.shared.pronounce(word.text)
         }
-        // MARK: Accessibility
+        .animation(.spring(response: 0.6, dampingFraction: 0.8), value: isRevealed)
+        .task {
+            synonyms = SynonymProvider.synonyms(for: word.text)
+        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityDescription)
-        .accessibilityHint(isRevealed ? "Swipe up to archive, swipe down to replay." : "Tap to reveal this word.")
+        .accessibilityHint(isRevealed
+            ? "Swipe up to archive, swipe down to replay. Long press to hear pronunciation."
+            : "Tap to reveal this word.")
     }
 
-    // MARK: - Sub-views
+    // MARK: - Card Background
 
-    private var categoryBadge: some View {
-        HStack(spacing: 4) {
-            Image(systemName: word.category.icon)
-                .font(.caption)
-            Text(word.category.label)
-                .font(VocabTheme.monoFont(size: 12))
+    private var cardBackground: some View {
+        ZStack {
+            // Constellation-colored subtle gradient behind glass
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        stops: [
+                            .init(color: VocabTheme.constellationColor(for: word.constellation).opacity(isRevealed ? 0.08 : 0.03), location: 0),
+                            .init(color: VocabTheme.void.opacity(0.6), location: 0.4),
+                            .init(color: VocabTheme.void.opacity(0.7), location: 1)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+
+            // Liquid Glass effect
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .opacity(0.7)
+
+            // Border glow
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            VocabTheme.constellationColor(for: word.constellation).opacity(isRevealed ? 0.4 : 0.1),
+                            VocabTheme.starlight.opacity(0.08),
+                            VocabTheme.constellationColor(for: word.constellation).opacity(isRevealed ? 0.2 : 0.05)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
         }
-        .foregroundStyle(VocabTheme.accentColor(for: word.category))
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
+        .shadow(color: VocabTheme.constellationColor(for: word.constellation).opacity(isRevealed ? 0.15 : 0.05), radius: 30, y: 10)
+        .shadow(color: .black.opacity(0.4), radius: 20, y: 8)
+    }
+
+    // MARK: - Reveal Overlay
+
+    private var revealOverlay: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "hand.tap.fill")
+                .font(.system(size: 32))
+                .foregroundStyle(VocabTheme.starlight.opacity(0.4))
+                .symbolEffect(.pulse, options: .repeating)
+
+            Text("tap to develop")
+                .font(VocabTheme.monoFont(size: 11))
+                .foregroundStyle(VocabTheme.dust.opacity(0.5))
+                .tracking(2)
+        }
+    }
+
+    // MARK: - Badges
+
+    private var constellationBadge: some View {
+        HStack(spacing: 5) {
+            Image(systemName: word.constellation.icon)
+                .font(.caption2)
+            Text(word.constellation.rawValue)
+                .font(VocabTheme.monoFont(size: 10))
+        }
+        .foregroundStyle(VocabTheme.constellationColor(for: word.constellation))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
         .background(
             Capsule()
-                .fill(VocabTheme.accentColor(for: word.category).opacity(0.15))
+                .fill(VocabTheme.constellationColor(for: word.constellation).opacity(0.12))
         )
+        .glassEffect(.regular, in: .capsule)
     }
 
     private var masteryBadge: some View {
         HStack(spacing: 4) {
             Image(systemName: word.masteryLevel.icon)
-                .font(.caption)
+                .font(.caption2)
             Text(word.masteryLevel.rawValue)
-                .font(VocabTheme.monoFont(size: 12))
+                .font(VocabTheme.monoFont(size: 10))
         }
         .foregroundStyle(VocabTheme.masteryColor(for: word.masteryLevel))
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
         .background(
             Capsule()
-                .fill(VocabTheme.masteryColor(for: word.masteryLevel).opacity(0.15))
+                .fill(VocabTheme.masteryColor(for: word.masteryLevel).opacity(0.12))
         )
+        .glassEffect(.regular, in: .capsule)
     }
 
-    private var synonymsRow: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("SMART SYNONYMS")
-                .font(VocabTheme.monoFont(size: 10))
-                .foregroundStyle(VocabTheme.lavender)
-                .tracking(1.5)
+    // MARK: - Bottom Details
 
-            HStack(spacing: 8) {
-                ForEach(synonyms.prefix(4), id: \.self) { syn in
-                    Text(syn)
-                        .font(VocabTheme.bodyFont(size: 13, weight: .medium))
-                        .foregroundStyle(VocabTheme.cream.opacity(0.7))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(
-                            Capsule()
-                                .fill(VocabTheme.lavender.opacity(0.12))
-                        )
+    private var bottomDetails: some View {
+        VStack(spacing: 12) {
+            // Etymology
+            if !word.etymology.isEmpty {
+                HStack(spacing: 6) {
+                    Image(systemName: "scroll")
+                        .font(.caption2)
+                    Text(word.etymology)
+                        .font(VocabTheme.monoFont(size: 10))
+                        .lineLimit(2)
                 }
+                .foregroundStyle(VocabTheme.corona.opacity(0.7))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            // Synonyms
+            if !synonyms.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("RELATED")
+                        .font(VocabTheme.monoFont(size: 8))
+                        .foregroundStyle(VocabTheme.nebula.opacity(0.7))
+                        .tracking(2)
+
+                    HStack(spacing: 5) {
+                        ForEach(synonyms.prefix(4), id: \.self) { syn in
+                            Text(syn)
+                                .font(VocabTheme.bodyFont(size: 11, weight: .medium))
+                                .foregroundStyle(VocabTheme.starlight.opacity(0.6))
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(
+                                    Capsule()
+                                        .fill(VocabTheme.nebula.opacity(0.1))
+                                )
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            Divider().opacity(0.1)
+
+            // Swipe hints
+            HStack {
+                Label("Replay", systemImage: "arrow.down")
+                    .font(VocabTheme.monoFont(size: 9))
+                    .foregroundStyle(VocabTheme.rose.opacity(0.5))
+                Spacer()
+                Text("hold to pronounce")
+                    .font(VocabTheme.monoFont(size: 8))
+                    .foregroundStyle(VocabTheme.dust.opacity(0.4))
+                Spacer()
+                Label("Archive", systemImage: "arrow.up")
+                    .font(VocabTheme.monoFont(size: 9))
+                    .foregroundStyle(VocabTheme.aurora.opacity(0.5))
             }
         }
-    }
-
-    private var swipeHints: some View {
-        HStack {
-            Label("Replay", systemImage: "arrow.down")
-                .font(VocabTheme.monoFont(size: 11))
-                .foregroundStyle(VocabTheme.rose.opacity(0.6))
-            Spacer()
-            Label("Archive", systemImage: "arrow.up")
-                .font(VocabTheme.monoFont(size: 11))
-                .foregroundStyle(VocabTheme.sage.opacity(0.6))
-        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 28)
     }
 
     // MARK: - Accessibility
 
     private var accessibilityDescription: String {
         let status = isRevealed ? "Revealed" : "Hidden"
-        return "\(status). \(word.text). \(word.definition). Mastery level: \(word.masteryLevel.rawValue). Category: \(word.category.label)."
+        return "\(status). \(word.text). \(word.definition). Mastery: \(word.masteryLevel.rawValue). Constellation: \(word.constellation.rawValue)."
     }
 }

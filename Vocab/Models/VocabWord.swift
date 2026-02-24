@@ -3,6 +3,7 @@
 //  Vocab
 //
 //  Cinematic Vocabulary Journal — SSC 2026
+//  The Word Observatory — core vocabulary model.
 //
 
 import Foundation
@@ -22,7 +23,16 @@ final class VocabWord {
     var text: String
     var definition: String
     var example: String
-    var category: WordCategory
+    var etymology: String
+    var constellation: Constellation
+
+    // MARK: - Constellation Map Position (cached 2-D projection)
+
+    /// X coordinate on the observatory star-map (0…1 normalised).
+    var embeddingX: Double
+
+    /// Y coordinate on the observatory star-map (0…1 normalised).
+    var embeddingY: Double
 
     // MARK: - Spaced Repetition State
 
@@ -44,7 +54,7 @@ final class VocabWord {
     // MARK: - Derived
 
     /// Human-readable mastery tier based on interval progress.
-    enum MasteryLevel: String {
+    enum MasteryLevel: String, CaseIterable {
         case novice    = "Novice"
         case familiar  = "Familiar"
         case mastered  = "Mastered"
@@ -73,7 +83,10 @@ final class VocabWord {
         text: String,
         definition: String,
         example: String,
-        category: WordCategory,
+        etymology: String = "",
+        constellation: Constellation,
+        embeddingX: Double = 0,
+        embeddingY: Double = 0,
         easeFactor: Double = 2.5,
         interval: Int = 0,
         lastReviewed: Date? = nil,
@@ -84,7 +97,10 @@ final class VocabWord {
         self.text = text
         self.definition = definition
         self.example = example
-        self.category = category
+        self.etymology = etymology
+        self.constellation = constellation
+        self.embeddingX = embeddingX
+        self.embeddingY = embeddingY
         self.easeFactor = easeFactor
         self.interval = interval
         self.lastReviewed = lastReviewed

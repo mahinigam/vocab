@@ -3,7 +3,7 @@
 //  Vocab
 //
 //  Cinematic Vocabulary Journal — SSC 2026
-//  Mastered words library grouped by mastery level.
+//  The Archive — searchable word collection grouped by constellation.
 //
 
 import SwiftUI
@@ -13,58 +13,39 @@ struct LibraryView: View {
 
     @Query(sort: \VocabWord.text) private var allWords: [VocabWord]
     @State private var searchText = ""
-    @State private var selectedCategory: WordCategory? = nil
+    @State private var selectedConstellation: Constellation? = nil
+    @State private var groupByMastery: Bool = false
 
-    // MARK: - Filtered & Grouped
+    // MARK: - Filtered
 
     private var filteredWords: [VocabWord] {
         allWords.filter { word in
             let matchesSearch = searchText.isEmpty ||
                 word.text.localizedCaseInsensitiveContains(searchText) ||
                 word.definition.localizedCaseInsensitiveContains(searchText)
-            let matchesCategory = selectedCategory == nil || word.category == selectedCategory
-            return matchesSearch && matchesCategory
+            let matchesConstellation = selectedConstellation == nil || word.constellation == selectedConstellation
+            return matchesSearch && matchesConstellation
         }
-    }
-
-    private var masteredWords: [VocabWord] {
-        filteredWords.filter { $0.masteryLevel == .mastered }
-    }
-
-    private var familiarWords: [VocabWord] {
-        filteredWords.filter { $0.masteryLevel == .familiar }
-    }
-
-    private var noviceWords: [VocabWord] {
-        filteredWords.filter { $0.masteryLevel == .novice }
     }
 
     // MARK: - Body
 
     var body: some View {
         ZStack {
-            VocabTheme.ink.ignoresSafeArea()
+            StarfieldBackground()
 
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    // Stats header
                     statsHeader
-
-                    // Filter chips
                     filterChips
-                        .padding(.bottom, 12)
+                        .padding(.bottom, 8)
+                    groupToggle
+                        .padding(.bottom, 8)
 
-                    // Sections
-                    if !masteredWords.isEmpty {
-                        sectionView(title: "Mastered", icon: "checkmark.circle.fill", color: VocabTheme.sage, words: masteredWords)
-                    }
-
-                    if !familiarWords.isEmpty {
-                        sectionView(title: "Familiar", icon: "circle.lefthalf.filled", color: VocabTheme.amber, words: familiarWords)
-                    }
-
-                    if !noviceWords.isEmpty {
-                        sectionView(title: "Novice", icon: "circle", color: VocabTheme.slate, words: noviceWords)
+                    if groupByMastery {
+                        masteryGroupedContent
+                    } else {
+                        constellationGroupedContent
                     }
 
                     if filteredWords.isEmpty {
@@ -80,12 +61,12 @@ struct LibraryView: View {
     // MARK: - Stats
 
     private var statsHeader: some View {
-        HStack(spacing: 20) {
+        HStack(spacing: 14) {
             statBubble(value: "\(allWords.count)", label: "Total")
             statBubble(value: "\(allWords.filter { $0.masteryLevel == .mastered }.count)", label: "Mastered")
             statBubble(value: String(format: "%.1f", averageEase), label: "Avg EF")
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, 14)
     }
 
     private var averageEase: Double {
@@ -96,70 +77,140 @@ struct LibraryView: View {
     private func statBubble(value: String, label: String) -> some View {
         VStack(spacing: 4) {
             Text(value)
-                .font(VocabTheme.serifFont(size: 22))
-                .foregroundStyle(VocabTheme.cream)
+                .font(VocabTheme.serifFont(size: 20))
+                .foregroundStyle(VocabTheme.starlight)
             Text(label)
-                .font(VocabTheme.monoFont(size: 10))
-                .foregroundStyle(VocabTheme.slate)
+                .font(VocabTheme.monoFont(size: 9))
+                .foregroundStyle(VocabTheme.dust)
                 .tracking(1)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
+        .padding(.vertical, 12)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(.ultraThinMaterial)
         )
+        .glassEffect(.regular, in: .rect(cornerRadius: 14))
     }
 
     // MARK: - Filters
 
     private var filterChips: some View {
-        HStack(spacing: 8) {
-            filterChip(label: "All", isActive: selectedCategory == nil) {
-                selectedCategory = nil
-            }
-            ForEach(WordCategory.allCases) { category in
-                filterChip(label: category.label, isActive: selectedCategory == category) {
-                    selectedCategory = category
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                filterChip(label: "All", isActive: selectedConstellation == nil) {
+                    selectedConstellation = nil
+                }
+                ForEach(Constellation.allCases) { c in
+                    filterChip(label: c.rawValue, isActive: selectedConstellation == c) {
+                        selectedConstellation = c
+                    }
                 }
             }
-            Spacer()
+            .padding(.top, 4)
         }
-        .padding(.top, 4)
     }
 
     private func filterChip(label: String, isActive: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
-                .font(VocabTheme.monoFont(size: 12))
-                .foregroundStyle(isActive ? VocabTheme.ink : VocabTheme.cream)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
+                .font(VocabTheme.monoFont(size: 11))
+                .foregroundStyle(isActive ? VocabTheme.void : VocabTheme.starlight)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
                 .background(
                     Capsule()
-                        .fill(isActive ? VocabTheme.cream : VocabTheme.slate.opacity(0.2))
+                        .fill(isActive ? VocabTheme.starlight : VocabTheme.dust.opacity(0.2))
                 )
+                .glassEffect(.regular, in: .capsule)
         }
         .buttonStyle(.plain)
     }
 
+    // MARK: - Group Toggle
+
+    private var groupToggle: some View {
+        HStack {
+            Spacer()
+            Button {
+                withAnimation { groupByMastery.toggle() }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: groupByMastery ? "trophy" : "star.leadinghalf.filled")
+                        .font(.caption2)
+                    Text(groupByMastery ? "By Mastery" : "By Constellation")
+                        .font(VocabTheme.monoFont(size: 10))
+                }
+                .foregroundStyle(VocabTheme.dust)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Capsule().stroke(VocabTheme.dust.opacity(0.3), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    // MARK: - Constellation Grouped
+
+    private var constellationGroupedContent: some View {
+        ForEach(Constellation.allCases) { constellation in
+            let words = filteredWords.filter { $0.constellation == constellation }
+            if !words.isEmpty {
+                sectionView(
+                    title: constellation.rawValue,
+                    subtitle: constellation.subtitle,
+                    icon: constellation.icon,
+                    color: VocabTheme.constellationColor(for: constellation),
+                    words: words
+                )
+            }
+        }
+    }
+
+    // MARK: - Mastery Grouped
+
+    private var masteryGroupedContent: some View {
+        Group {
+            let mastered = filteredWords.filter { $0.masteryLevel == .mastered }
+            let familiar = filteredWords.filter { $0.masteryLevel == .familiar }
+            let novice = filteredWords.filter { $0.masteryLevel == .novice }
+
+            if !mastered.isEmpty {
+                sectionView(title: "Mastered", subtitle: nil, icon: "checkmark.circle.fill", color: VocabTheme.aurora, words: mastered)
+            }
+            if !familiar.isEmpty {
+                sectionView(title: "Familiar", subtitle: nil, icon: "circle.lefthalf.filled", color: VocabTheme.ember, words: familiar)
+            }
+            if !novice.isEmpty {
+                sectionView(title: "Novice", subtitle: nil, icon: "circle", color: VocabTheme.dust, words: novice)
+            }
+        }
+    }
+
     // MARK: - Section
 
-    private func sectionView(title: String, icon: String, color: Color, words: [VocabWord]) -> some View {
+    private func sectionView(title: String, subtitle: String?, icon: String, color: Color, words: [VocabWord]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Image(systemName: icon)
-                    .foregroundStyle(color)
-                Text(title.uppercased())
-                    .font(VocabTheme.monoFont(size: 11))
-                    .foregroundStyle(color)
-                    .tracking(2)
-                Text("(\(words.count))")
-                    .font(VocabTheme.monoFont(size: 11))
-                    .foregroundStyle(VocabTheme.slate)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Image(systemName: icon)
+                        .foregroundStyle(color)
+                    Text(title.uppercased())
+                        .font(VocabTheme.monoFont(size: 10))
+                        .foregroundStyle(color)
+                        .tracking(2)
+                    Text("(\(words.count))")
+                        .font(VocabTheme.monoFont(size: 10))
+                        .foregroundStyle(VocabTheme.dust)
+                }
+                if let sub = subtitle {
+                    Text(sub)
+                        .font(VocabTheme.monoFont(size: 9))
+                        .foregroundStyle(VocabTheme.dust.opacity(0.6))
+                }
             }
-            .padding(.top, 20)
-            .padding(.bottom, 8)
+            .padding(.top, 18)
+            .padding(.bottom, 6)
 
             ForEach(words, id: \.id) { word in
                 wordRow(word)
@@ -169,34 +220,39 @@ struct LibraryView: View {
 
     private func wordRow(_ word: VocabWord) -> some View {
         HStack {
-            VStack(alignment: .leading, spacing: 4) {
+            // Mastery dot
+            Circle()
+                .fill(VocabTheme.masteryColor(for: word.masteryLevel))
+                .frame(width: 6, height: 6)
+
+            VStack(alignment: .leading, spacing: 3) {
                 Text(word.text)
-                    .font(VocabTheme.serifFont(size: 18, weight: .semibold))
-                    .foregroundStyle(VocabTheme.cream)
+                    .font(VocabTheme.serifFont(size: 16, weight: .semibold))
+                    .foregroundStyle(VocabTheme.starlight)
                 Text(word.definition)
-                    .font(VocabTheme.bodyFont(size: 14))
-                    .foregroundStyle(VocabTheme.slate)
+                    .font(VocabTheme.bodyFont(size: 13))
+                    .foregroundStyle(VocabTheme.dust)
                     .lineLimit(2)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Image(systemName: word.category.icon)
+                Image(systemName: word.constellation.icon)
                     .font(.caption2)
-                    .foregroundStyle(VocabTheme.accentColor(for: word.category))
+                    .foregroundStyle(VocabTheme.constellationColor(for: word.constellation))
                 if word.interval > 0 {
                     Text("\(word.interval)d")
-                        .font(VocabTheme.monoFont(size: 10))
-                        .foregroundStyle(VocabTheme.slate)
+                        .font(VocabTheme.monoFont(size: 9))
+                        .foregroundStyle(VocabTheme.dust)
                 }
             }
         }
-        .padding(14)
+        .padding(12)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(.ultraThinMaterial)
         )
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(word.text). \(word.definition). \(word.masteryLevel.rawValue) level.")
+        .accessibilityLabel("\(word.text). \(word.definition). \(word.masteryLevel.rawValue) level. \(word.constellation.rawValue) constellation.")
     }
 
     // MARK: - Empty
@@ -205,10 +261,10 @@ struct LibraryView: View {
         VStack(spacing: 12) {
             Image(systemName: "magnifyingglass")
                 .font(.title)
-                .foregroundStyle(VocabTheme.slate)
+                .foregroundStyle(VocabTheme.dust)
             Text("No words match your search")
                 .font(VocabTheme.bodyFont())
-                .foregroundStyle(VocabTheme.slate)
+                .foregroundStyle(VocabTheme.dust)
         }
         .padding(.top, 60)
     }

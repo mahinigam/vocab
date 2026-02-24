@@ -3,7 +3,7 @@
 //  Vocab
 //
 //  Cinematic Vocabulary Journal — SSC 2026
-//  Adaptive root layout — NavigationSplitView on iPad/Mac, TabView on iPhone.
+//  Root layout — native iOS 26 Liquid Glass tab bar, adaptive iPad sidebar, onboarding.
 //
 
 import SwiftUI
@@ -12,39 +12,91 @@ struct MainView: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    /// Currently selected sidebar item.
-    @State private var selectedTab: Tab = .daily
+    @State private var selectedTab: Tab = .darkroom
+    @State private var hasSeenOnboarding: Bool = UserDefaults.standard.bool(forKey: "com.mahi.vocab.hasSeenOnboarding")
 
     enum Tab: String, CaseIterable, Identifiable {
-        case daily    = "Daily Study"
-        case library  = "Library"
-        case settings = "Settings"
+        case darkroom     = "Darkroom"
+        case observatory  = "Observatory"
+        case archive      = "Archive"
+        case settings     = "Settings"
 
         var id: String { rawValue }
 
         var icon: String {
             switch self {
-            case .daily:    return "rectangle.stack.fill"
-            case .library:  return "books.vertical.fill"
-            case .settings: return "gearshape.fill"
+            case .darkroom:    return "rectangle.stack.fill"
+            case .observatory: return "sparkles"
+            case .archive:     return "books.vertical.fill"
+            case .settings:    return "gearshape.fill"
             }
         }
     }
 
-    // MARK: - Body
-
     var body: some View {
-        Group {
-            if sizeClass == .compact {
-                compactLayout
+        ZStack {
+            if !hasSeenOnboarding {
+                onboardingView
+                    .transition(.opacity)
             } else {
-                regularLayout
+                mainContent
             }
         }
         .preferredColorScheme(.dark)
     }
 
-    // MARK: - iPad / Mac — NavigationSplitView
+    // MARK: - Main Content
+
+    @ViewBuilder
+    private var mainContent: some View {
+        if sizeClass == .compact {
+            compactLayout
+        } else {
+            regularLayout
+        }
+    }
+
+    // MARK: - iPhone — Native TabView (iOS 26 auto-applies Liquid Glass)
+
+    private var compactLayout: some View {
+        TabView(selection: $selectedTab) {
+            ForEach(Tab.allCases) { tab in
+                tabContent(for: tab)
+                    .tabItem {
+                        Label(tab.rawValue, systemImage: tab.icon)
+                    }
+                    .tag(tab)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func tabContent(for tab: Tab) -> some View {
+        switch tab {
+        case .darkroom:
+            DeckView()
+        case .observatory:
+            ConstellationMapView()
+        case .archive:
+            NavigationStack {
+                LibraryView()
+                    .navigationTitle("Archive")
+                    #if os(iOS)
+                    .navigationBarTitleDisplayMode(.large)
+                    #endif
+            }
+        case .settings:
+            NavigationStack {
+                SettingsView()
+                    .navigationTitle("Settings")
+                    #if os(iOS)
+                    .navigationBarTitleDisplayMode(.large)
+                    #endif
+            }
+        }
+    }
+
+    // MARK: - iPad — NavigationSplitView
 
     private var regularLayout: some View {
         NavigationSplitView {
@@ -57,24 +109,22 @@ struct MainView: View {
 
     private var sidebar: some View {
         ZStack {
-            VocabTheme.ink.ignoresSafeArea()
+            VocabTheme.void.ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 0) {
-                // Brand
                 VStack(alignment: .leading, spacing: 4) {
                     Text("vocab")
-                        .font(VocabTheme.serifFont(size: 28))
-                        .foregroundStyle(VocabTheme.cream)
-                    Text("Cinematic Journal")
-                        .font(VocabTheme.monoFont(size: 11))
-                        .foregroundStyle(VocabTheme.slate)
+                        .font(VocabTheme.serifFont(size: 26))
+                        .foregroundStyle(VocabTheme.starlight)
+                    Text("The Word Observatory")
+                        .font(VocabTheme.monoFont(size: 10))
+                        .foregroundStyle(VocabTheme.dust)
                         .tracking(1.5)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
                 .padding(.bottom, 24)
 
-                // Nav items
                 ForEach(Tab.allCases) { tab in
                     sidebarButton(tab)
                 }
@@ -93,16 +143,16 @@ struct MainView: View {
                     .font(.body)
                     .frame(width: 24)
                 Text(tab.rawValue)
-                    .font(VocabTheme.bodyFont(size: 15, weight: .medium))
+                    .font(VocabTheme.bodyFont(size: 14, weight: .medium))
             }
-            .foregroundStyle(selectedTab == tab ? VocabTheme.cream : VocabTheme.slate)
+            .foregroundStyle(selectedTab == tab ? VocabTheme.starlight : VocabTheme.dust)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 12)
+            .padding(.vertical, 11)
             .padding(.horizontal, 20)
             .background(
                 selectedTab == tab
                     ? RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(VocabTheme.cream.opacity(0.08))
+                        .fill(VocabTheme.starlight.opacity(0.08))
                     : nil
             )
         }
@@ -112,55 +162,79 @@ struct MainView: View {
     @ViewBuilder
     private var detailView: some View {
         switch selectedTab {
-        case .daily:
+        case .darkroom:
             DeckView()
-        case .library:
+        case .observatory:
+            ConstellationMapView()
+        case .archive:
             LibraryView()
-                .navigationTitle("Library")
+                .navigationTitle("Archive")
         case .settings:
             SettingsView()
                 .navigationTitle("Settings")
         }
     }
 
-    // MARK: - iPhone — TabView
+    // MARK: - Onboarding
 
-    private var compactLayout: some View {
-        TabView(selection: $selectedTab) {
-            ForEach(Tab.allCases) { tab in
-                tabContent(for: tab)
-                    .tabItem {
-                        Image(systemName: tab.icon)
-                        Text(tab.rawValue)
+    private var onboardingView: some View {
+        ZStack {
+            StarfieldBackground()
+
+            VStack(spacing: 28) {
+                Spacer()
+
+                // Animated sparkle
+                Image(systemName: "sparkles")
+                    .font(.system(size: 60))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [VocabTheme.starlight, VocabTheme.corona],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .symbolEffect(.variableColor.iterative.reversing, options: .repeating)
+
+                VStack(spacing: 10) {
+                    Text("vocab")
+                        .font(VocabTheme.serifFont(size: 48))
+                        .foregroundStyle(VocabTheme.starlight)
+
+                    Text("The Word Observatory")
+                        .font(VocabTheme.monoFont(size: 13))
+                        .foregroundStyle(VocabTheme.dust)
+                        .tracking(3)
+                }
+
+                Text("Discover words you've always felt\nbut never had names for.")
+                    .font(VocabTheme.bodyFont(size: 17))
+                    .foregroundStyle(VocabTheme.dust)
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(5)
+                    .padding(.horizontal, 40)
+
+                Spacer()
+                Spacer()
+
+                Button {
+                    withAnimation(.easeInOut(duration: 0.6)) {
+                        hasSeenOnboarding = true
+                        UserDefaults.standard.set(true, forKey: "com.mahi.vocab.hasSeenOnboarding")
                     }
-                    .tag(tab)
-            }
-        }
-        .tint(VocabTheme.cream)
-    }
-
-    @ViewBuilder
-    private func tabContent(for tab: Tab) -> some View {
-        NavigationStack {
-            switch tab {
-            case .daily:
-                DeckView()
-                    .navigationTitle("Today")
-                #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                #endif
-            case .library:
-                LibraryView()
-                    .navigationTitle("Library")
-                #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                #endif
-            case .settings:
-                SettingsView()
-                    .navigationTitle("Settings")
-                #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                #endif
+                } label: {
+                    HStack(spacing: 8) {
+                        Text("Begin")
+                            .font(VocabTheme.bodyFont(size: 17, weight: .semibold))
+                        Image(systemName: "arrow.right")
+                    }
+                    .foregroundStyle(VocabTheme.void)
+                    .padding(.horizontal, 44)
+                    .padding(.vertical, 16)
+                    .background(VocabTheme.starlight, in: Capsule())
+                }
+                .glassEffect(.regular, in: .capsule)
+                .padding(.bottom, 56)
             }
         }
     }
