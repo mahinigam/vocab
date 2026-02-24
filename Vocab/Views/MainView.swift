@@ -76,7 +76,7 @@ struct MainView: View {
         case .darkroom:
             DeckView()
         case .observatory:
-            ConstellationMapView()
+            WordGalaxyView()
         case .archive:
             NavigationStack {
                 LibraryView()
@@ -165,7 +165,7 @@ struct MainView: View {
         case .darkroom:
             DeckView()
         case .observatory:
-            ConstellationMapView()
+            WordGalaxyView()
         case .archive:
             LibraryView()
                 .navigationTitle("Archive")
