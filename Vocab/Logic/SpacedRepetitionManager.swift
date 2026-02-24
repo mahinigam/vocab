@@ -18,7 +18,10 @@ struct SpacedRepetitionManager {
     /// - 5–15 s → 3 (Medium — studied it)
     /// - > 15 s → 1 (Struggle — needed time)
     static func quality(for dwellTime: TimeInterval) -> Int {
-        switch dwellTime {
+        // Cap dwell time to 60s max to prevent AFK penalty
+        let clampedDwell = min(dwellTime, 60.0)
+        
+        switch clampedDwell {
         case ..<5:    return 5
         case 5...15:  return 3
         default:      return 1

@@ -182,6 +182,8 @@ struct DeckView: View {
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Session Complete. New stars illuminated in your observatory.")
 
             Spacer()
 
@@ -217,6 +219,8 @@ struct DeckView: View {
                 .font(VocabTheme.bodyFont(size: 14))
                 .foregroundStyle(VocabTheme.dust)
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("No words due today. All caught up — your stars are resting.")
     }
 
     // MARK: - Swipe Gesture

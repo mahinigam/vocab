@@ -207,12 +207,19 @@ struct MainView: View {
                         .tracking(3)
                 }
 
-                Text("Discover words you've always felt\nbut never had names for.")
-                    .font(VocabTheme.bodyFont(size: 17))
-                    .foregroundStyle(VocabTheme.dust)
+                Text("Discover words you've always felt but never had names for.")
+                    .font(VocabTheme.serifFont(size: 20))
+                    .foregroundStyle(VocabTheme.starlight)
                     .multilineTextAlignment(.center)
-                    .lineSpacing(5)
-                    .padding(.horizontal, 40)
+                    .padding(.horizontal, 32)
+                    .padding(.bottom, 12)
+
+                VStack(alignment: .leading, spacing: 20) {
+                    onboardingFeature(icon: "rectangle.stack.fill", title: "The Darkroom", desc: "Swipe up to master a concept. Swipe down to review it again.")
+                    onboardingFeature(icon: "sparkles", title: "The Observatory", desc: "Watch your mastered words form constellations in a living galaxy.")
+                    onboardingFeature(icon: "apple.intelligence", title: "Infinite Growth", desc: "Apple Intelligence generates new AI words as you master the old ones.")
+                }
+                .padding(.horizontal, 40)
 
                 Spacer()
                 Spacer()
@@ -237,5 +244,26 @@ struct MainView: View {
                 .padding(.bottom, 56)
             }
         }
+    }
+
+    private func onboardingFeature(icon: String, title: String, desc: String) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundStyle(VocabTheme.aurora)
+                .frame(width: 30)
+            
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(VocabTheme.bodyFont(size: 16, weight: .bold))
+                    .foregroundStyle(VocabTheme.starlight)
+                Text(desc)
+                    .font(VocabTheme.bodyFont(size: 14))
+                    .foregroundStyle(VocabTheme.dust)
+                    .lineSpacing(2)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(title): \(desc)")
     }
 }

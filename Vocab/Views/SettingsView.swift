@@ -223,7 +223,7 @@ struct SettingsView: View {
                 performDemoReset()
             }
         } message: {
-            Text("This will set all words as due for review now. Your mastery progress will be preserved.")
+            Text("This will reset all words to Novice and clear your Observatory. You can then experience the full Darkroom review loop from the beginning.")
         }
     }
 
@@ -281,6 +281,8 @@ struct SettingsView: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(VocabTheme.void.opacity(0.5))
         )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label): \(value)")
     }
 
     // MARK: - Constellation Breakdown
@@ -311,6 +313,8 @@ struct SettingsView: View {
                         .font(VocabTheme.monoFont(size: 11))
                         .foregroundStyle(mastered == count && count > 0 ? VocabTheme.aurora : VocabTheme.dust)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(c.rawValue) Constellation: \(c.subtitle). \(mastered) out of \(count) words mastered.")
             }
         }
         .padding(VocabTheme.cardPadding)
@@ -349,6 +353,9 @@ struct SettingsView: View {
     private func performDemoReset() {
         for word in allWords {
             word.nextReviewDate = .now
+            word.lastReviewed = nil
+            word.interval = 0
+            word.accumulatedDwellTime = 0
         }
         try? modelContext.save()
         withAnimation { demoResetComplete = true }
