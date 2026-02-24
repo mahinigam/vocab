@@ -4,6 +4,7 @@
 //
 //  Cinematic Vocabulary Journal — SSC 2026
 //  "The Darkroom" — full-screen immersive card deck over starfield.
+//  Now powered by Foundation Models for unlimited word discovery.
 //
 
 import SwiftUI
@@ -12,6 +13,7 @@ import SwiftData
 struct DeckView: View {
 
     @Environment(\.modelContext) private var modelContext
+    @Query private var allWords: [VocabWord]
 
     @State private var dailyWords: [VocabWord] = []
     @State private var currentIndex: Int = 0
@@ -19,15 +21,17 @@ struct DeckView: View {
     @State private var dragOffset: CGSize = .zero
     @State private var sessionComplete: Bool = false
     @State private var timeTracker = TimeTracker()
+    @State private var isGenerating: Bool = false
 
     // MARK: - Body
 
     var body: some View {
         ZStack {
-            // Deep space background
             StarfieldBackground()
 
-            if sessionComplete {
+            if isGenerating {
+                generatingView
+            } else if sessionComplete {
                 completionView
             } else if dailyWords.isEmpty {
                 emptyStateView
@@ -42,7 +46,6 @@ struct DeckView: View {
 
     private var deckContent: some View {
         VStack(spacing: 0) {
-            // Tiny header — give card maximum space
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("THE DARKROOM")
@@ -60,17 +63,10 @@ struct DeckView: View {
             .padding(.top, 8)
             .padding(.bottom, 8)
 
-            // Card stack — FILLS ALL remaining space
             ZStack {
-                // Directional glow
-                if dragOffset.height < -30 {
-                    archiveGlow
-                }
-                if dragOffset.height > 30 {
-                    replayGlow
-                }
+                if dragOffset.height < -30 { archiveGlow }
+                if dragOffset.height > 30  { replayGlow }
 
-                // Card stack
                 ForEach(Array(dailyWords.enumerated().reversed()), id: \.element.id) { index, word in
                     if index >= currentIndex && index < currentIndex + 3 {
                         let offset = index - currentIndex
@@ -100,6 +96,26 @@ struct DeckView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.bottom, 6)
+        }
+    }
+
+    // MARK: - Generating View
+
+    private var generatingView: some View {
+        VStack(spacing: 20) {
+            ProgressView()
+                .controlSize(.large)
+                .tint(VocabTheme.starlight)
+
+            VStack(spacing: 6) {
+                Text("Discovering Words")
+                    .font(VocabTheme.serifFont(size: 22))
+                    .foregroundStyle(VocabTheme.starlight)
+                Text("Apple Intelligence is finding new vocabulary for you…")
+                    .font(VocabTheme.bodyFont(size: 14))
+                    .foregroundStyle(VocabTheme.dust)
+                    .multilineTextAlignment(.center)
+            }
         }
     }
 
@@ -160,7 +176,7 @@ struct DeckView: View {
                     .font(VocabTheme.serifFont(size: 30))
                     .foregroundStyle(VocabTheme.starlight)
 
-                Text("Five new stars illuminated\nin your observatory.")
+                Text("New stars illuminated\nin your observatory.")
                     .font(VocabTheme.bodyFont(size: 16))
                     .foregroundStyle(VocabTheme.dust)
                     .multilineTextAlignment(.center)
@@ -263,7 +279,32 @@ struct DeckView: View {
     }
 
     private func loadDailyWords() {
-        dailyWords = SpacedRepetitionManager.fetchDailyWords(from: modelContext)
+        var words = SpacedRepetitionManager.fetchDailyWords(from: modelContext)
+
+        if words.count < 5 {
+            let existingTexts = allWords.map(\.text)
+            let needed = 5 - words.count
+
+            if WordGenerator.shared.checkAvailability() == .available {
+                isGenerating = true
+                Task {
+                    let generated = await WordGenerator.shared.generateWords(
+                        count: needed,
+                        existingWords: existingTexts,
+                        context: modelContext
+                    )
+                    words.append(contentsOf: generated)
+                    dailyWords = words
+                    currentIndex = 0
+                    sessionComplete = false
+                    timeTracker.reset()
+                    isGenerating = false
+                }
+                return
+            }
+        }
+
+        dailyWords = words
         currentIndex = 0
         sessionComplete = false
         timeTracker.reset()

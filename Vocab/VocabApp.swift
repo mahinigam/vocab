@@ -15,17 +15,26 @@ struct VocabApp: App {
     let modelContainer: ModelContainer
 
     init() {
+        // Data version — bump this when stored enum values change (e.g. constellation rename).
+        let dataVersionKey = "com.mahi.vocab.dataVersion"
+        let currentDataVersion = 3  // v3 = Sophia/Arcanum constellations
+        if UserDefaults.standard.integer(forKey: dataVersionKey) < currentDataVersion {
+            print("[VocabApp] ⬆️ Data version changed → resetting store for v\(currentDataVersion)")
+            Self.deleteExistingStore()
+            DataSeeder.resetSeedFlag()
+            UserDefaults.standard.set(false, forKey: "com.mahi.vocab.hasSeenOnboarding")
+            UserDefaults.standard.set(currentDataVersion, forKey: dataVersionKey)
+        }
+
         let schema = Schema([VocabWord.self])
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
         do {
             modelContainer = try ModelContainer(for: schema, configurations: [config])
         } catch {
-            // Schema changed — delete old store and retry.
             print("[VocabApp] ⚠️ Schema mismatch, recreating store: \(error)")
             Self.deleteExistingStore()
             DataSeeder.resetSeedFlag()
-            // Also reset onboarding so the user sees the new intro.
             UserDefaults.standard.set(false, forKey: "com.mahi.vocab.hasSeenOnboarding")
 
             do {
@@ -35,7 +44,6 @@ struct VocabApp: App {
             }
         }
 
-        // Seed data on first launch.
         let context = ModelContext(modelContainer)
         DataSeeder.seedIfNeeded(context: context)
     }

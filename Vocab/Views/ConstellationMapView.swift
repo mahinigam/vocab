@@ -6,32 +6,11 @@
 //  Interactive star-map — Canvas + TimelineView at 60 fps.
 //
 //  Features:
-//   1. Breathing stars (sine-wave pulse, out-of-phase)
-//   2. Mastery = brightness (novice dim → mastered full corona)
-//   3. Tap burst animation + glass detail card (slide-up sheet)
-//   4. Flowing constellation lines (traveling light dots)
-//   5. Auto-tour mode (camera flies between constellations)
-//   6. Constellation label tap → zoom to cluster
-//   7. Shooting star particles
-//
-
-import SwiftUI
-import SwiftData
-
-//
-//  ConstellationMapView.swift
-//  Vocab
-//
-//  Cinematic Vocabulary Journal — SSC 2026
-//  Interactive star-map — Canvas + TimelineView at 60 fps.
-//
-//  Features:
 //   1. Breathing stars (subtle sine-wave pulse)
 //   2. Mastery = color (dust/ember/aurora) + brightness
 //   3. Tap burst animation + glass detail card (slide-up sheet)
-//   4. Auto-tour mode (camera flies between constellations)
-//   5. Constellation label tap → zoom to cluster
-//   6. Interactive Mesh: Pan, Zoom, and Rotation
+//   4. Constellation label tap → zoom to cluster
+//   5. Interactive: Pan, Pinch-to-Zoom, Rotation
 //
 
 import SwiftUI
@@ -51,7 +30,7 @@ struct ConstellationMapView: View {
     @State private var lastOffset: CGSize = .zero
     @State private var lastRotation: Angle = .zero
 
-    // Camera animation targets (for tour & label-tap)
+    // Camera animation targets (for label-tap zoom)
     @State private var isAnimatingCamera: Bool = false
 
     // MARK: - Selection & Detail
@@ -64,11 +43,9 @@ struct ConstellationMapView: View {
     @State private var burstLocation: CGPoint? = nil
     @State private var burstTime: Date = .distantPast
 
-    // MARK: - Auto Tour
+    // MARK: - Canvas Size (avoid deprecated UIScreen.main)
 
-    @State private var isTourActive: Bool = false
-    @State private var tourIndex: Int = 0
-    @State private var tourTimer: Timer? = nil
+    @State private var canvasSize: CGSize = .zero
 
     // MARK: - Body
 
@@ -81,6 +58,7 @@ struct ConstellationMapView: View {
             TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
                 Canvas { context, size in
                     let time = timeline.date.timeIntervalSinceReferenceDate
+                    DispatchQueue.main.async { canvasSize = size }
                     drawScene(context: context, size: size, time: time)
                 }
                 .gesture(combinedGesture)
@@ -104,7 +82,6 @@ struct ConstellationMapView: View {
             }
         }
         .preferredColorScheme(.dark)
-        .onDisappear { tourTimer?.invalidate() }
     }
 
     // MARK: - Scene Drawing
@@ -314,11 +291,10 @@ struct ConstellationMapView: View {
     // MARK: - Gestures
 
     private var combinedGesture: some Gesture {
-        SimultaneousGesture(
-            SimultaneousGesture(panGesture, zoomGesture),
-            rotationGesture
-        )
-        .simultaneously(with: tapGesture)
+        panGesture
+            .simultaneously(with: zoomGesture)
+            .simultaneously(with: rotationGesture)
+            .simultaneously(with: tapGesture)
     }
 
     private var panGesture: some Gesture {
@@ -332,7 +308,6 @@ struct ConstellationMapView: View {
             }
             .onEnded { _ in
                 lastOffset = offset
-                if isTourActive { stopTour() }
             }
     }
 
@@ -342,9 +317,8 @@ struct ConstellationMapView: View {
                 guard !isAnimatingCamera else { return }
                 scale = max(0.4, min(5.0, lastScale * value))
             }
-            .onEnded { value in
+            .onEnded { _ in
                 lastScale = scale
-                if isTourActive { stopTour() }
             }
     }
     
@@ -354,9 +328,8 @@ struct ConstellationMapView: View {
                  guard !isAnimatingCamera else { return }
                  rotation = lastRotation + angle
              }
-             .onEnded { angle in
+             .onEnded { _ in
                  lastRotation = rotation
-                 if isTourActive { stopTour() }
              }
      }
 
@@ -370,7 +343,8 @@ struct ConstellationMapView: View {
     // MARK: - Tap Handling
 
     private func handleTap(at location: CGPoint) {
-        let size = UIScreen.main.bounds.size
+        let size = canvasSize
+        guard size.width > 0 else { return }
         let margin: CGFloat = 50
 
         // 1. Check star tap
@@ -459,13 +433,8 @@ struct ConstellationMapView: View {
         let zoomY = size.height / spanY
         let newScale = min(zoomX, zoomY, 3.5)
 
-        // Calculate offset to center this point at scale
-        // Formula: TargetOffset = CenterScreen - (ContentPoint * Scale)
-        // Since our raw content is centered at Screen/2, ContentPoint relative to center is (centerX - screenW/2).
-        
-        let screenCenter = size.width / 2 // assuming square-ish logic or just center
-        let newOffsetW = -(centerX - size.width/2) * newScale
-        let newOffsetH = -(centerY - size.height/2) * newScale
+        let newOffsetW = -(centerX - size.width / 2) * newScale
+        let newOffsetH = -(centerY - size.height / 2) * newScale
 
         animateCamera(offset: CGSize(width: newOffsetW, height: newOffsetH), scale: newScale, rotation: .zero)
     }
@@ -489,37 +458,7 @@ struct ConstellationMapView: View {
         animateCamera(offset: .zero, scale: 1.0, rotation: .zero)
     }
 
-    // MARK: - Auto Tour
 
-    private func startTour() {
-        let constellations = Constellation.allCases
-        guard !constellations.isEmpty else { return }
-
-        isTourActive = true
-        tourIndex = 0
-
-        let size = UIScreen.main.bounds.size
-        zoomToConstellation(constellations[0], in: size, margin: 50)
-
-        tourTimer = Timer.scheduledTimer(withTimeInterval: 3.5, repeats: true) { _ in
-            tourIndex += 1
-            if tourIndex >= constellations.count {
-                tourIndex = 0
-                stopTour()
-                resetCamera()
-                return
-            }
-            let next = constellations[tourIndex]
-            let size = UIScreen.main.bounds.size
-            zoomToConstellation(next, in: size, margin: 50)
-        }
-    }
-
-    private func stopTour() {
-        tourTimer?.invalidate()
-        tourTimer = nil
-        isTourActive = false
-    }
 
     // MARK: - UI Components
 
@@ -539,33 +478,8 @@ struct ConstellationMapView: View {
 
             Spacer()
 
-            Button {
-                if isTourActive {
-                    stopTour()
-                    resetCamera()
-                } else {
-                    startTour()
-                }
-            } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: isTourActive ? "stop.fill" : "play.fill")
-                        .font(.caption2)
-                    Text(isTourActive ? "Stop" : "Tour")
-                        .font(VocabTheme.monoFont(size: 10))
-                }
-                .foregroundStyle(isTourActive ? VocabTheme.corona : VocabTheme.starlight)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
-                .background(
-                    Capsule()
-                        .fill(isTourActive ? VocabTheme.corona.opacity(0.15) : VocabTheme.starlight.opacity(0.1))
-                )
-                .glassEffect(.regular, in: .capsule)
-            }
-
-            if scale != 1.0 || offset != .zero {
+            if scale != 1.0 || offset != .zero || rotation != .zero {
                 Button {
-                    stopTour()
                     resetCamera()
                 } label: {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")

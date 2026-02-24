@@ -15,8 +15,8 @@ enum Constellation: String, Codable, CaseIterable, Identifiable {
     case petrichor   = "Petrichor"       // Sensory & nature
     case eloquence   = "Eloquence"       // Language & expression
     case reverie     = "Reverie"         // States of mind
-    case paradigm    = "Paradigm"        // Systems & patterns
-    case inference   = "Inference"       // Intelligence & thought
+    case sophia      = "Sophia"          // Philosophy & wisdom
+    case arcanum     = "Arcanum"         // Science & discovery
 
     var id: String { rawValue }
 
@@ -27,8 +27,8 @@ enum Constellation: String, Codable, CaseIterable, Identifiable {
         case .petrichor:  return "Sensory & Nature"
         case .eloquence:  return "Language & Expression"
         case .reverie:    return "States of Mind"
-        case .paradigm:   return "Systems & Patterns"
-        case .inference:  return "Intelligence & Thought"
+        case .sophia:     return "Philosophy & Wisdom"
+        case .arcanum:    return "Science & Discovery"
         }
     }
 
@@ -39,8 +39,13 @@ enum Constellation: String, Codable, CaseIterable, Identifiable {
         case .petrichor:  return "cloud.rain"
         case .eloquence:  return "text.quote"
         case .reverie:    return "moon.stars"
-        case .paradigm:   return "cube.transparent"
-        case .inference:  return "brain.head.profile"
+        case .sophia:     return "lightbulb.max"
+        case .arcanum:    return "atom"
         }
+    }
+
+    /// Map a raw string from AI generation to a Constellation, with fallback.
+    static func from(name: String) -> Constellation {
+        allCases.first { $0.rawValue.lowercased() == name.lowercased() } ?? .reverie
     }
 }

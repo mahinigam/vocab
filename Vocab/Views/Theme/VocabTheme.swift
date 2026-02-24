@@ -77,8 +77,8 @@ enum VocabTheme {
         case .petrichor:  return Color(red: 0.45, green: 0.70, blue: 0.78)  // soft teal
         case .eloquence:  return corona
         case .reverie:    return nebula
-        case .paradigm:   return aurora
-        case .inference:  return ember
+        case .sophia:     return Color(red: 0.65, green: 0.55, blue: 0.82)  // soft violet
+        case .arcanum:    return Color(red: 0.40, green: 0.72, blue: 0.65)  // sage green
         }
     }
 

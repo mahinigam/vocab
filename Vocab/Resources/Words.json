@@ -7,13 +7,6 @@
     "constellation": "Vellichor"
   },
   {
-    "text": "Wabi-Sabi",
-    "definition": "A Japanese aesthetic centred on the acceptance of imperfection.",
-    "example": "The cracked pottery embodied wabi-sabi — beauty in imperfection.",
-    "etymology": "Japanese · 侘寂 — wabi (rustic) + sabi (patina of age)",
-    "constellation": "Vellichor"
-  },
-  {
     "text": "Chrysalism",
     "definition": "The amniotic tranquility of being indoors during a thunderstorm.",
     "example": "Wrapped in a blanket, he savoured the chrysalism as rain hammered the roof.",
@@ -24,28 +17,7 @@
     "text": "Sonder",
     "definition": "The realisation that each passerby has a life as vivid as your own.",
     "example": "She was struck by sonder while watching the crowd from a café.",
-    "etymology": "Neologism · coined by John Koenig, Dictionary of Obscure Sorrows",
-    "constellation": "Vellichor"
-  },
-  {
-    "text": "Limerence",
-    "definition": "The state of being involuntarily infatuated with another person.",
-    "example": "His limerence made it impossible to concentrate on anything else.",
-    "etymology": "English · coined by Dorothy Tennov, 1979",
-    "constellation": "Vellichor"
-  },
-  {
-    "text": "Vellichor",
-    "definition": "The strange wistfulness of used bookshops.",
-    "example": "Browsing the dusty shelves, she was overcome with vellichor.",
-    "etymology": "Neologism · from vellum + ichor (blood of the gods)",
-    "constellation": "Vellichor"
-  },
-  {
-    "text": "Fernweh",
-    "definition": "An ache for distant places; the craving for travel.",
-    "example": "Scrolling through photos of Kyoto, she felt a deep fernweh.",
-    "etymology": "German · Ferne (distance) + Weh (pain)",
+    "etymology": "Modern coinage · coined by John Koenig, Dictionary of Obscure Sorrows",
     "constellation": "Vellichor"
   },
   {
@@ -77,46 +49,11 @@
     "constellation": "Petrichor"
   },
   {
-    "text": "Nacreous",
-    "definition": "Having the iridescent quality of mother-of-pearl.",
-    "example": "Nacreous clouds shimmered high in the polar stratosphere.",
-    "etymology": "French · nacre (mother-of-pearl) from Arabic naqqārah",
-    "constellation": "Petrichor"
-  },
-  {
-    "text": "Diaphanous",
-    "definition": "Light, delicate, and translucent.",
-    "example": "She wore a diaphanous scarf that caught every breeze.",
-    "etymology": "Greek · diaphanēs — dia (through) + phainein (to show)",
-    "constellation": "Petrichor"
-  },
-  {
     "text": "Gossamer",
     "definition": "A fine, filmy substance; something very light and insubstantial.",
     "example": "Gossamer threads of spider silk glistened with morning dew.",
     "etymology": "Middle English · gos (goose) + somer (summer) — goose-summer cobwebs",
     "constellation": "Petrichor"
-  },
-  {
-    "text": "Pelagic",
-    "definition": "Relating to the open sea.",
-    "example": "Pelagic birds spend most of their lives far from shore.",
-    "etymology": "Greek · pelagos (open sea)",
-    "constellation": "Petrichor"
-  },
-  {
-    "text": "Penumbra",
-    "definition": "The partially shaded outer region of a shadow.",
-    "example": "The moon's penumbra swept across the continent during the eclipse.",
-    "etymology": "Latin · paene (almost) + umbra (shadow)",
-    "constellation": "Petrichor"
-  },
-  {
-    "text": "Eloquence",
-    "definition": "Fluent or persuasive speaking or writing.",
-    "example": "The lawyer's eloquence swayed the jury in her client's favour.",
-    "etymology": "Latin · eloquentia — ex (out) + loquī (to speak)",
-    "constellation": "Eloquence"
   },
   {
     "text": "Mellifluous",
@@ -133,46 +70,11 @@
     "constellation": "Eloquence"
   },
   {
-    "text": "Sibilant",
-    "definition": "Making or characterised by a hissing sound.",
-    "example": "The sibilant whisper of the librarian carried across the silent room.",
-    "etymology": "Latin · sibilāre (to hiss, to whistle)",
-    "constellation": "Eloquence"
-  },
-  {
     "text": "Sonorous",
     "definition": "An imposingly deep and full sound.",
     "example": "The church bell's sonorous tone echoed through the valley.",
     "etymology": "Latin · sonōrus — from sonus (sound)",
     "constellation": "Eloquence"
-  },
-  {
-    "text": "Verisimilitude",
-    "definition": "The appearance of being true or real.",
-    "example": "The novel's verisimilitude made readers forget it was fiction.",
-    "etymology": "Latin · vērisimilitūdō — vērus (true) + similis (similar)",
-    "constellation": "Eloquence"
-  },
-  {
-    "text": "Obfuscate",
-    "definition": "To make obscure, unclear, or unintelligible.",
-    "example": "Legal jargon can obfuscate the true meaning of a contract.",
-    "etymology": "Latin · obfuscāre — ob (over) + fuscus (dark)",
-    "constellation": "Eloquence"
-  },
-  {
-    "text": "Perspicacious",
-    "definition": "Having a ready insight into things; shrewd.",
-    "example": "Her perspicacious analysis of the data revealed the hidden trend.",
-    "etymology": "Latin · perspicāx — per (through) + specere (to look)",
-    "constellation": "Eloquence"
-  },
-  {
-    "text": "Reverie",
-    "definition": "A state of being pleasantly lost in one's thoughts.",
-    "example": "She sat in quiet reverie, gazing at the rain-streaked window.",
-    "etymology": "French · rêverie — from rêver (to dream)",
-    "constellation": "Reverie"
   },
   {
     "text": "Ephemeral",
@@ -189,31 +91,10 @@
     "constellation": "Reverie"
   },
   {
-    "text": "Solitude",
-    "definition": "The state of being alone, often for reflection.",
-    "example": "He retreated to the cabin seeking solitude and creative renewal.",
-    "etymology": "Latin · sōlitūdō — from sōlus (alone)",
-    "constellation": "Reverie"
-  },
-  {
     "text": "Halcyon",
     "definition": "Denoting a period of time that was idyllically happy and peaceful.",
     "example": "He often reminisced about the halcyon days of his youth.",
     "etymology": "Greek · alkuōn (kingfisher) — myth: calm seas for nesting",
-    "constellation": "Reverie"
-  },
-  {
-    "text": "Soporific",
-    "definition": "Tending to induce drowsiness or sleep.",
-    "example": "The professor's soporific lecture emptied the hall by noon.",
-    "etymology": "Latin · sopor (deep sleep) + -fic (making)",
-    "constellation": "Reverie"
-  },
-  {
-    "text": "Insouciance",
-    "definition": "Casual lack of concern; indifference.",
-    "example": "She shrugged with an insouciance that belied her inner worry.",
-    "etymology": "French · in- (not) + soucier (to care) from Latin sollicitāre",
     "constellation": "Reverie"
   },
   {
@@ -224,122 +105,38 @@
     "constellation": "Reverie"
   },
   {
-    "text": "Liminality",
-    "definition": "The quality of being on a threshold between two states.",
-    "example": "Adolescence is a period of liminality between childhood and adulthood.",
-    "etymology": "Latin · līmen (threshold, doorstep)",
-    "constellation": "Reverie"
+    "text": "Eudaimonia",
+    "definition": "A state of human flourishing; living well and doing well.",
+    "example": "Aristotle believed eudaimonia was the highest human good.",
+    "etymology": "Greek · eu (good) + daimōn (spirit, inner nature)",
+    "constellation": "Sophia"
   },
   {
-    "text": "Idempotent",
-    "definition": "An operation that produces the same result no matter how many times applied.",
-    "example": "The API endpoint is idempotent, so retrying the request is always safe.",
-    "etymology": "Latin · idem (same) + potens (powerful, having power)",
-    "constellation": "Paradigm"
+    "text": "Apotheosis",
+    "definition": "The highest point of development; elevation to divine status.",
+    "example": "The symphony's final movement was the apotheosis of Romantic music.",
+    "etymology": "Greek · apo (from) + theos (god) — to make a god",
+    "constellation": "Sophia"
   },
   {
-    "text": "Orthogonal",
-    "definition": "Statistically independent; not overlapping in effect.",
-    "example": "The two features are orthogonal — changing one doesn't affect the other.",
-    "etymology": "Greek · orthos (right, correct) + gōnia (angle)",
-    "constellation": "Paradigm"
+    "text": "Qualia",
+    "definition": "The subjective, conscious experience of perception — how things feel to you.",
+    "example": "The redness of red is a quale that cannot be communicated through words alone.",
+    "etymology": "Latin · quālis (of what kind, of what quality)",
+    "constellation": "Sophia"
   },
   {
-    "text": "Composability",
-    "definition": "The ability to combine simple components to build complex systems.",
-    "example": "SwiftUI's composability lets you nest views like building blocks.",
-    "etymology": "Latin · com- (together) + pōnere (to place)",
-    "constellation": "Paradigm"
-  },
-  {
-    "text": "Declarative",
-    "definition": "Expressing what should be done rather than how to do it.",
-    "example": "SwiftUI is declarative — you describe the UI and the framework handles rendering.",
-    "etymology": "Latin · dēclārāre — dē (fully) + clārus (clear)",
-    "constellation": "Paradigm"
-  },
-  {
-    "text": "Polymorphism",
-    "definition": "The provision of a single interface to entities of different types.",
-    "example": "Polymorphism lets a draw function handle circles, squares, and triangles alike.",
-    "etymology": "Greek · polus (many) + morphē (form, shape)",
-    "constellation": "Paradigm"
-  },
-  {
-    "text": "Abstraction",
-    "definition": "The process of hiding complexity and showing only essential features.",
-    "example": "Good abstraction shields users from the messy internals of a system.",
-    "etymology": "Latin · abs- (away) + trahere (to draw, to pull)",
-    "constellation": "Paradigm"
-  },
-  {
-    "text": "Immutable",
-    "definition": "Unchangeable once created.",
-    "example": "Immutable data structures prevent accidental side effects in concurrent code.",
-    "etymology": "Latin · in- (not) + mūtābilis (changeable)",
-    "constellation": "Paradigm"
-  },
-  {
-    "text": "Concurrency",
-    "definition": "The ability to handle multiple tasks at the same time.",
-    "example": "Swift's structured concurrency model simplifies async programming.",
-    "etymology": "Latin · con- (together) + currere (to run)",
-    "constellation": "Paradigm"
-  },
-  {
-    "text": "Heuristic",
-    "definition": "A practical approach to problem-solving that is not guaranteed to be optimal.",
-    "example": "The navigation app uses heuristic shortcuts to estimate travel time.",
-    "etymology": "Greek · heuriskein (to find, to discover) — cf. eureka!",
-    "constellation": "Inference"
-  },
-  {
-    "text": "Stochastic",
-    "definition": "Having a random probability distribution that can be analysed statistically.",
-    "example": "Stochastic gradient descent introduces randomness to escape local minima.",
-    "etymology": "Greek · stokhastikos (able to guess) from stokhos (aim, target)",
-    "constellation": "Inference"
-  },
-  {
-    "text": "Deterministic",
-    "definition": "Producing the same output given the same input, with no randomness.",
-    "example": "Unit tests should be deterministic to ensure reliable results.",
-    "etymology": "Latin · dēterminātus — dē (fully) + terminus (boundary, end)",
-    "constellation": "Inference"
-  },
-  {
-    "text": "Embedding",
-    "definition": "A dense vector representation of data in a continuous space.",
-    "example": "Word embeddings capture semantic similarity between terms.",
-    "etymology": "English · em- (in) + bed — to fix firmly within a surrounding mass",
-    "constellation": "Inference"
-  },
-  {
-    "text": "Generative",
-    "definition": "Capable of producing or creating new content.",
-    "example": "Generative models can produce realistic images from text descriptions.",
-    "etymology": "Latin · generāre (to produce, to bring forth)",
-    "constellation": "Inference"
-  },
-  {
-    "text": "Hallucination",
-    "definition": "When an AI model generates plausible but factually incorrect output.",
-    "example": "The chatbot's hallucination produced a convincing but entirely fictional citation.",
-    "etymology": "Latin · alūcinārī (to wander in mind, to dream)",
-    "constellation": "Inference"
+    "text": "Penumbra",
+    "definition": "The partially shaded outer region of a shadow.",
+    "example": "The moon's penumbra swept across the continent during the eclipse.",
+    "etymology": "Latin · paene (almost) + umbra (shadow)",
+    "constellation": "Arcanum"
   },
   {
     "text": "Entropy",
     "definition": "A measure of disorder or randomness in a system.",
-    "example": "Encryption relies on high entropy to make keys unpredictable.",
+    "example": "Entropy ensures that time moves in only one direction.",
     "etymology": "Greek · en- (in) + tropē (transformation, turning)",
-    "constellation": "Inference"
-  },
-  {
-    "text": "Asymptotic",
-    "definition": "Approaching a value or curve arbitrarily closely without ever reaching it.",
-    "example": "Performance improvements become asymptotic as the code is already optimised.",
-    "etymology": "Greek · a- (not) + sun (together) + ptōtos (fallen) — not falling together",
-    "constellation": "Inference"
+    "constellation": "Arcanum"
   }
 ]

@@ -3,7 +3,7 @@
 //  Vocab
 //
 //  Cinematic Vocabulary Journal — SSC 2026
-//  Demo Mode toggle + stats for SSC judges.
+//  Demo Mode toggle, Apple Intelligence status, and stats for SSC judges.
 //
 
 import SwiftUI
@@ -26,6 +26,7 @@ struct SettingsView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     headerSection
+                    aiStatusSection
                     demoModeSection
                     statsSection
                     constellationBreakdown
@@ -48,6 +49,129 @@ struct SettingsView: View {
                 .foregroundStyle(VocabTheme.starlight)
         }
         .padding(.top, 8)
+    }
+
+    // MARK: - Apple Intelligence Status
+
+    private var aiStatusSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("APPLE INTELLIGENCE", systemImage: "apple.intelligence")
+                .font(VocabTheme.monoFont(size: 10))
+                .foregroundStyle(VocabTheme.corona)
+                .tracking(2)
+
+            let availability = WordGenerator.shared.checkAvailability()
+
+            switch availability {
+            case .available:
+                aiAvailableView
+            case .appleIntelligenceNotEnabled:
+                aiNotEnabledView
+            case .modelNotReady:
+                aiNotReadyView
+            case .deviceNotEligible:
+                aiNotEligibleView
+            }
+
+            // Show AI-generated word count
+            let aiGeneratedCount = allWords.count - seedWordCount
+            if aiGeneratedCount > 0 {
+                HStack(spacing: 6) {
+                    Image(systemName: "sparkles")
+                        .font(.caption2)
+                    Text("\(aiGeneratedCount) words discovered by AI")
+                        .font(VocabTheme.monoFont(size: 11))
+                }
+                .foregroundStyle(VocabTheme.aurora)
+            }
+        }
+        .padding(VocabTheme.cardPadding)
+        .background(
+            RoundedRectangle(cornerRadius: VocabTheme.cardCornerRadius, style: .continuous)
+                .fill(.ultraThinMaterial)
+        )
+    }
+
+    /// Approximate seed count from Words.json
+    private var seedWordCount: Int { 20 }
+
+    private var aiAvailableView: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(VocabTheme.aurora)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Active — Unlimited Vocabulary")
+                    .font(VocabTheme.bodyFont(size: 14, weight: .semibold))
+                    .foregroundStyle(VocabTheme.starlight)
+                Text("New words are generated on-device as you learn.")
+                    .font(VocabTheme.bodyFont(size: 12))
+                    .foregroundStyle(VocabTheme.dust)
+            }
+        }
+    }
+
+    private var aiNotEnabledView: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(VocabTheme.ember)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Apple Intelligence Not Enabled")
+                        .font(VocabTheme.bodyFont(size: 14, weight: .semibold))
+                        .foregroundStyle(VocabTheme.starlight)
+                    Text("Enable Apple Intelligence to unlock unlimited word discovery with on-device AI.")
+                        .font(VocabTheme.bodyFont(size: 12))
+                        .foregroundStyle(VocabTheme.dust)
+                }
+            }
+
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            } label: {
+                HStack {
+                    Image(systemName: "gear")
+                    Text("Open Settings")
+                }
+                .font(VocabTheme.bodyFont(size: 13, weight: .semibold))
+                .foregroundStyle(VocabTheme.void)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 11)
+                .background(VocabTheme.ember, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var aiNotReadyView: some View {
+        HStack(spacing: 8) {
+            ProgressView()
+                .controlSize(.small)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Model Downloading…")
+                    .font(VocabTheme.bodyFont(size: 14, weight: .semibold))
+                    .foregroundStyle(VocabTheme.starlight)
+                Text("Apple Intelligence is preparing. This happens in the background.")
+                    .font(VocabTheme.bodyFont(size: 12))
+                    .foregroundStyle(VocabTheme.dust)
+            }
+        }
+    }
+
+    private var aiNotEligibleView: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "info.circle.fill")
+                .foregroundStyle(VocabTheme.dust)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Using Curated Word Set")
+                    .font(VocabTheme.bodyFont(size: 14, weight: .semibold))
+                    .foregroundStyle(VocabTheme.starlight)
+                Text("AI word generation requires iPhone 15 Pro or later.")
+                    .font(VocabTheme.bodyFont(size: 12))
+                    .foregroundStyle(VocabTheme.dust)
+            }
+        }
     }
 
     // MARK: - Demo Mode
@@ -185,7 +309,7 @@ struct SettingsView: View {
                     Spacer()
                     Text("\(mastered)/\(count)")
                         .font(VocabTheme.monoFont(size: 11))
-                        .foregroundStyle(mastered == count ? VocabTheme.aurora : VocabTheme.dust)
+                        .foregroundStyle(mastered == count && count > 0 ? VocabTheme.aurora : VocabTheme.dust)
                 }
             }
         }
@@ -209,6 +333,9 @@ struct SettingsView: View {
             Text("Swift Student Challenge 2026")
                 .font(VocabTheme.monoFont(size: 10))
                 .foregroundStyle(VocabTheme.dust.opacity(0.6))
+            Text("Powered by Apple Intelligence")
+                .font(VocabTheme.monoFont(size: 10))
+                .foregroundStyle(VocabTheme.corona.opacity(0.7))
             Text("by Mahi Nigam")
                 .font(VocabTheme.monoFont(size: 10))
                 .foregroundStyle(VocabTheme.nebula.opacity(0.7))
