@@ -189,7 +189,7 @@ final class WordGenerator {
 
     /// Compute a 2-D position for a single word using NLEmbedding.
     /// Returns a normalized (0…1) coordinate relative to the embedding space.
-    static func computeEmbeddingPosition(for word: String) -> (x: Double, y: Double) {
+    nonisolated static func computeEmbeddingPosition(for word: String) -> (x: Double, y: Double) {
         guard let embedding = NLEmbedding.wordEmbedding(for: .english),
               let vector = embedding.vector(for: word.lowercased()),
               vector.count >= 2
