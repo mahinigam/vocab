@@ -1,4 +1,4 @@
-# Vocab 🌌
+# Vocab
 
 **A Cinematic Vocabulary Journal**
 
