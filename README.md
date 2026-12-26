@@ -1,5 +1,13 @@
 # Vocab
 
+<p align="center">
+  <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/vocab-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/vocab-light.svg" />
+      <img alt="vocab — adaptive editorial SVG plate" src="./assets/vocab-light.svg" width="100%" />
+    </picture>
+</p>
+
 **A Cinematic Vocabulary Journal**
 
 Vocab is an elegant and immersive vocabulary journaling app built for iOS. It leverages SwiftData to manage a dynamic collection of words, synonyms, and definitions, allowing users to build their own "Word Galaxy."
